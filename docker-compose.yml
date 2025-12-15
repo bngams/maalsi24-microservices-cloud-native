@@ -1,6 +1,97 @@
 version: '3.8'
 
 services:
+  ############ MICROSERVICES ############
+  gateway:
+    build:
+      context: ./gateway
+      dockerfile: Dockerfile
+    container_name: gateway
+    labels:
+      logging: "promtail"
+      logging_jobname: "containerlogs"
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - SERVICE_A_HOST=service-a
+      - SERVICE_A_PORT=3001
+      - SERVICE_B_HOST=service-b
+      - SERVICE_B_PORT=3002
+      - CLIENTS_SERVICE_HOST=service-clients
+      - CLIENTS_SERVICE_PORT=3003
+    depends_on:
+      - service-a
+      - service-b
+      - service-clients
+    networks:
+      - microservices
+
+  service-a:
+    build:
+      context: ./service-a
+      dockerfile: Dockerfile
+    container_name: service-a
+    labels:
+      logging: "promtail"
+      logging_jobname: "containerlogs"
+    environment:
+      - PORT=3001
+    expose:
+      - "3001"
+    networks:
+      - microservices
+
+  service-b:
+    build:
+      context: ./service-b
+      dockerfile: Dockerfile
+    container_name: service-b
+    labels:
+      logging: "promtail"
+      logging_jobname: "containerlogs"
+    environment:
+      - PORT=3002
+    expose:
+      - "3002"
+    networks:
+      - microservices
+
+  service-clients:
+    build:
+      context: ./service-clients
+      dockerfile: Dockerfile
+    container_name: service-clients
+    labels:
+      logging: "promtail"
+      logging_jobname: "containerlogs"
+    environment:
+      - PORT=3003
+      - RABBITMQ_URL=amqp://admin:admin@rabbitmq:5672
+      - RABBITMQ_QUEUE=invoices
+    expose:
+      - "3003"
+    depends_on:
+      - rabbitmq
+    networks:
+      - microservices
+
+  service-orders:
+    build:
+      context: ./service-orders
+      dockerfile: Dockerfile
+    container_name: service-orders
+    labels:
+      logging: "promtail"
+      logging_jobname: "containerlogs"
+    environment:
+      - RABBITMQ_URL=amqp://admin:admin@rabbitmq:5672
+      - RABBITMQ_QUEUE=invoices
+    depends_on:
+      - rabbitmq
+    networks:
+      - microservices
+
   ############ SERVICES ############
   rabbitmq:
     image: rabbitmq:3-management
@@ -21,12 +112,15 @@ services:
       interval: 30s
       timeout: 10s
       retries: 5
+    networks:
+      - microservices
+      - obs
 
   ############ LOGS ############
   grafana:
     image: grafana/grafana:latest
     ports:
-      - 3000:3000
+      - 3003:3000
     volumes:
       - ./ops/config/grafana-datasources.yml:/etc/grafana/provisioning/datasources/datasources.yaml
     environment:
@@ -109,3 +203,4 @@ volumes:
 
 networks:
   obs:
+  microservices:

@@ -11,23 +11,29 @@ const common_1 = require("@nestjs/common");
 const microservices_1 = require("@nestjs/microservices");
 const app_controller_1 = require("./app.controller");
 const app_service_1 = require("./app.service");
+const config_1 = require("@nestjs/config");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
 exports.AppModule = AppModule = __decorate([
     (0, common_1.Module)({
         imports: [
-            microservices_1.ClientsModule.register([
+            config_1.ConfigModule.forRoot({ isGlobal: true }),
+            microservices_1.ClientsModule.registerAsync([
                 {
                     name: 'RABBITMQ_SERVICE',
-                    transport: microservices_1.Transport.RMQ,
-                    options: {
-                        urls: ['amqp://admin:admin@localhost:5672'],
-                        queue: 'invoices',
-                        queueOptions: {
-                            durable: true,
+                    imports: [config_1.ConfigModule],
+                    useFactory: (configService) => ({
+                        transport: microservices_1.Transport.RMQ,
+                        options: {
+                            urls: [configService.get('RABBITMQ_URL')],
+                            queue: configService.get('RABBITMQ_QUEUE'),
+                            queueOptions: {
+                                durable: true,
+                            },
                         },
-                    },
+                    }),
+                    inject: [config_1.ConfigService],
                 },
             ]),
         ],

@@ -2,33 +2,49 @@ import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ClientsModule, Transport } from '@nestjs/microservices';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 
 @Module({
   imports: [
-    ClientsModule.register([
+    ConfigModule.forRoot({
+      isGlobal: true,
+    }),
+    ClientsModule.registerAsync([
       {
         name: 'SERVICE_A',
-        transport: Transport.TCP,
-        options: {
-          host: 'localhost',
-          port: 3001,
-        },
+        imports: [ConfigModule],
+        useFactory: (configService: ConfigService) => ({
+          transport: Transport.TCP,
+          options: {
+            host: configService.get<string>('SERVICE_A_HOST'),
+            port: configService.get<number>('SERVICE_A_PORT'),
+          },
+        }),
+        inject: [ConfigService],
       },
       {
         name: 'SERVICE_B',
-        transport: Transport.TCP,
-        options: {
-          host: 'localhost',
-          port: 3002,
-        },
+        imports: [ConfigModule],
+        useFactory: (configService: ConfigService) => ({
+          transport: Transport.TCP,
+          options: {
+            host: configService.get<string>('SERVICE_B_HOST'),
+            port: configService.get<number>('SERVICE_B_PORT'),
+          },
+        }),
+        inject: [ConfigService],
       },
       {
         name: 'CLIENTS_SERVICE',
-        transport: Transport.TCP,
-        options: {
-          host: 'localhost',
-          port: 3003,
-        },
+        imports: [ConfigModule],
+        useFactory: (configService: ConfigService) => ({
+          transport: Transport.TCP,
+          options: {
+            host: configService.get<string>('CLIENTS_SERVICE_HOST'),
+            port: configService.get<number>('CLIENTS_SERVICE_PORT'),
+          },
+        }),
+        inject: [ConfigService],
       },
     ]),
   ],

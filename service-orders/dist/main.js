@@ -7,8 +7,8 @@ async function bootstrap() {
     const app = await core_1.NestFactory.createMicroservice(app_module_1.AppModule, {
         transport: microservices_1.Transport.RMQ,
         options: {
-            urls: ['amqp://admin:admin@localhost:5672'],
-            queue: 'invoices',
+            urls: [process.env.RABBITMQ_URL || 'amqp://admin:admin@localhost:5672'],
+            queue: process.env.RABBITMQ_QUEUE || 'invoices',
             queueOptions: {
                 durable: true,
             },
@@ -16,7 +16,7 @@ async function bootstrap() {
         },
     });
     await app.listen();
-    console.log('Service Orders is listening to RabbitMQ queue: invoices');
+    console.log(`Service Orders is listening to RabbitMQ queue: ${process.env.RABBITMQ_QUEUE || 'invoices'}`);
 }
 bootstrap();
 //# sourceMappingURL=main.js.map
