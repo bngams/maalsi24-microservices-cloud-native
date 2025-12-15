@@ -1,8 +1,8 @@
 config:
   target: "http://localhost:3000"
   phases:
-    - duration: 5
-      arrivalRate: 5   # 5 requests per second for 5 seconds
+    - duration: 30
+      arrivalRate: 10   # 10 requests per second for 30 seconds
   variables:
     clientIds:
       - 101
