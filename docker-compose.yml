@@ -120,7 +120,7 @@ services:
   grafana:
     image: grafana/grafana:latest
     ports:
-      - 3003:3000
+      - 3333:3000
     volumes:
       - ./ops/config/grafana-datasources.yml:/etc/grafana/provisioning/datasources/datasources.yaml
     environment:
